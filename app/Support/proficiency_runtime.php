@@ -503,6 +503,112 @@ function learnova_proficiency_run(Request $request, mysqli $conn): array
         }
     }
 
+    // ── Student weakness groups (for Group Remediation panel) ────────────────
+    //
+    //  Cluster students by: DepEd tier + cognitive focus (LOTS / HOTS / BOTH)
+    //
+    //  Focus rule:
+    //   • LOTS  — lots_score is the lower of the two AND lots_score < 75
+    //   • HOTS  — hots_score is the lower of the two AND hots_score < 75
+    //   • BOTH  — both scores < 75  (or both are equally low)
+    //   • (Proficient students in BOTH are skipped — no remediation needed)
+    //
+    //  Group key  : "{tier}|{focus}"   e.g. "Beginning|LOTS"
+    //  Group label: "Beginning — LOTS focus"
+    // ─────────────────────────────────────────────────────────────────────────
+    $student_groups = [];
+
+    foreach ($student_proficiency as $sid => $data) {
+        $tier  = $data['ph_tier']['tier'];
+        $lots  = (float) $data['lots']['proficiency_score'];
+        $hots  = (float) $data['hots']['proficiency_score'];
+
+        // Skip fully proficient students (no remediation needed)
+        if ($tier === 'Proficient') {
+            continue;
+        }
+
+        // Determine focus
+        if ($lots < 75 && $hots < 75) {
+            // Both below MPL — compare to decide dominant weakness
+            if (abs($lots - $hots) <= 5) {
+                $focus = 'BOTH';                  // roughly equal
+            } elseif ($lots < $hots) {
+                $focus = 'LOTS';
+            } else {
+                $focus = 'HOTS';
+            }
+        } elseif ($lots < 75) {
+            $focus = 'LOTS';
+        } elseif ($hots < 75) {
+            $focus = 'HOTS';
+        } else {
+            continue; // both at/above MPL — proficient enough, skip
+        }
+
+        $group_key = "{$tier}|{$focus}";
+
+        if (!isset($student_groups[$group_key])) {
+            // Tier CSS key for styling
+            $tier_css = match ($tier) {
+                'Beginning'               => 'beginning',
+                'Developing'              => 'developing',
+                'Approaching Proficiency' => 'approaching',
+                default                   => 'proficient',
+            };
+            $focus_label = match ($focus) {
+                'LOTS' => 'LOTS focus (recall & comprehension)',
+                'HOTS' => 'HOTS focus (application & analysis)',
+                default => 'LOTS + HOTS (both areas)',
+            };
+            $student_groups[$group_key] = [
+                'group_key'     => $group_key,
+                'tier'          => $tier,
+                'tier_css'      => $tier_css,
+                'focus'         => $focus,
+                'focus_label'   => $focus_label,
+                'group_label'   => "{$tier} — {$focus_label}",
+                'students'      => [],
+                'avg_lots'      => 0.0,
+                'avg_hots'      => 0.0,
+            ];
+        }
+
+        $student_groups[$group_key]['students'][] = [
+            'id'       => $sid,
+            'name'     => $data['name'],
+            'lots'     => $lots,
+            'hots'     => $hots,
+            'overall'  => $data['overall'],
+            'tier'     => $tier,
+            'tier_css' => $student_groups[$group_key]['tier_css'],
+            'gap'      => $data['learning_gap'],
+        ];
+    }
+
+    // Compute group averages
+    foreach ($student_groups as &$grp) {
+        $n = count($grp['students']);
+        if ($n > 0) {
+            $sl = $sh = 0.0;
+            foreach ($grp['students'] as $s) {
+                $sl += $s['lots'];
+                $sh += $s['hots'];
+            }
+            $grp['avg_lots'] = round($sl / $n, 1);
+            $grp['avg_hots'] = round($sh / $n, 1);
+        }
+    }
+    unset($grp);
+
+    // Sort: Beginning first, then Developing, then Approaching
+    $tier_order = ['Beginning' => 0, 'Developing' => 1, 'Approaching Proficiency' => 2];
+    uasort($student_groups, function ($a, $b) use ($tier_order) {
+        $ta = $tier_order[$a['tier']] ?? 9;
+        $tb = $tier_order[$b['tier']] ?? 9;
+        return $ta <=> $tb;
+    });
+
     return compact(
         'classes_list',
         'schedule_id',
@@ -516,10 +622,12 @@ function learnova_proficiency_run(Request $request, mysqli $conn): array
         'recommendations',
         'success_msg',
         'error_msg',
-        // ── New keys (v2 — PH Proficiency Framework) ──
+        // ── v2 keys — PH Proficiency Framework ──
         'tier_distribution',
         'class_ph_tier',
         'national_benchmarks',
-        'critical_students'
+        'critical_students',
+        // ── v3 key — Group Remediation ──
+        'student_groups'
     );
 }

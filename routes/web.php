@@ -41,6 +41,8 @@ use App\Http\Controllers\Faculty\TestBankController;
 use App\Http\Controllers\Faculty\SubmissionsController;
 use App\Http\Controllers\Faculty\StudentRemedialController;
 use App\Http\Controllers\Faculty\GenerateReviewerController;
+use App\Http\Controllers\Faculty\GenerateGroupReviewerController;
+use App\Http\Controllers\Faculty\GetFacultyFilesController;
 use App\Http\Controllers\Faculty\ApproveReviewerController;
 use App\Http\Controllers\Faculty\GetRemedialQuizController;
 use App\Http\Controllers\Faculty\SubmitRemedialController;
@@ -291,7 +293,7 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('faculty.student-remedial', request()->query());
     })->middleware(['legacy.dashboard']);
 
-    // ─── Faculty AJAX: Generate Reviewer ──────────────────────────────────────
+    // ─── Faculty AJAX: Generate Reviewer (individual) ─────────────────────────
     Route::post('/ajax/generate-reviewer', [GenerateReviewerController::class, 'handle'])
         ->middleware(['legacy.dashboard'])
         ->name('faculty.generate-reviewer');
@@ -299,6 +301,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/ajax/generate-reviewer.php', function () {
         return app(GenerateReviewerController::class)->handle(request());
     })->middleware(['legacy.dashboard']);
+
+    // ─── Faculty AJAX: Generate Group Reviewer (NEW) ──────────────────────────
+    Route::post('/ajax/generate-group-reviewer', [GenerateGroupReviewerController::class, 'handle'])
+        ->middleware(['legacy.dashboard'])
+        ->name('faculty.generate-group-reviewer');
+
+    Route::post('/ajax/generate-group-reviewer.php', function () {
+        return app(GenerateGroupReviewerController::class)->handle(request());
+    })->middleware(['legacy.dashboard']);
+
+    // ─── Faculty AJAX: Get Faculty Files for My Files picker (NEW) ────────────
+    Route::get('/ajax/get-faculty-files', [GetFacultyFilesController::class, 'handle'])
+        ->middleware(['legacy.dashboard'])
+        ->name('faculty.get-faculty-files');
 
     // ─── Faculty AJAX: Approve Reviewer ───────────────────────────────────────
     Route::post('/ajax/approve-reviewer', [ApproveReviewerController::class, 'handle'])
