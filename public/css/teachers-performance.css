@@ -1,0 +1,52 @@
+.teachers-performance-page .main-content { background-color: var(--muted); }
+.academic-year-badge { display: inline-flex; align-items: center; gap: .5rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem .75rem; box-shadow: var(--shadow); }
+.performance-tabs .nav-link { color: var(--foreground); }
+.performance-tabs .nav-link.active { color: var(--primary); font-weight: 600; }
+.stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-bottom:1rem; }
+.stat-card { background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; text-align:center; }
+.stat-icon { font-size:1.2rem; color:var(--primary); margin-bottom:.25rem; }
+.stat-value { margin:0; font-size:1.4rem; font-weight:700; }
+.stat-label { margin:0; color:var(--muted-foreground); font-size:.85rem; }
+.filter-bar { background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; margin-bottom:1rem; }
+.chart-container, .performance-table { background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; }
+.chart-placeholder { min-height: 210px; border-radius: .5rem; background: #fff; }
+.empty-state { text-align:center; background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:2rem 1rem; color:var(--muted-foreground); }
+.empty-state i { font-size:2rem; opacity:.7; }
+.text-bronze { color: #cd7f32; }
+.top-performers-table .rank-col { width: 70px; }
+.weighted-progress { width: 100px; height: 8px; }
+.weighted-progress-main { width: 80px; height: 6px; }
+.grade-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: .85rem;
+}
+.rating-badge {
+    display: inline-block;
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border-radius: 999px;
+    padding: .2rem .6rem;
+    font-weight: 600;
+    font-size: .8rem;
+}
+.performance-main-table thead th {
+    background-color: var(--primary);
+    color: #fff;
+    font-weight: 500;
+    font-size: .78rem;
+    text-transform: uppercase;
+    border: none;
+}
+.performance-pagination {
+    border-top: 1px solid var(--border, #dee2e6);
+    padding-top: 0.75rem;
+}
+.performance-pagination .pagination {
+    margin-bottom: 0;
+}

@@ -1,0 +1,18 @@
+.myfiles-page .main-content { background-color: var(--muted); }
+/* Keep folder/files card titles left-aligned; icon + label share one baseline row */
+.myfiles-page .card-header.d-flex { justify-content: flex-start; }
+.myfiles-page .card-header h5.d-flex .bi { line-height: 1; flex-shrink: 0; }
+.page-header { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+.page-title h2 { margin:0; font-size:1.5rem; }
+.page-title p { margin:0; color:var(--muted-foreground); }
+.page-actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.folder-item { transition: box-shadow .2s ease, transform .2s ease; }
+.folder-item:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.table-container { background:#fff; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+.table-container .card-header { background:#fff; border-bottom:1px solid var(--border); padding:.9rem 1rem; }
+.action-buttons { display:flex; gap:.5rem; }
+.empty-state { text-align:center; color:var(--muted-foreground); }
+.empty-state i { font-size:2rem; display:block; margin-bottom:.5rem; opacity:.7; }
+.btn-logout { background-color:#dc3545 !important; border-color:#dc3545 !important; color:#fff !important; }
+.btn-logout:hover { background-color:#b02a37 !important; border-color:#b02a37 !important; }
+@media (max-width: 768px) { .action-buttons { flex-direction:column; align-items:flex-start; } }

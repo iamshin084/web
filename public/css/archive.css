@@ -1,0 +1,67 @@
+.archive-page .main-content {
+    background-color: var(--muted);
+}
+
+.page-header {
+    margin-bottom: 1rem;
+}
+
+.archive-type-nav,
+.status-filter-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.archive-type-nav .btn.active,
+.status-filter-buttons .btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.table-container {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.table-container .card-header {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+}
+
+.badge-warning {
+    background: rgba(255, 193, 7, 0.2);
+    color: #8a6d00;
+}
+
+.badge-success {
+    background: rgba(40, 167, 69, 0.2);
+    color: #1f6b33;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.empty-state i {
+    font-size: 2rem;
+    color: var(--muted-foreground);
+}

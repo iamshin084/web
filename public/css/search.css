@@ -1,0 +1,24 @@
+.search-page .app-body { min-height: calc(100vh - 80px); }
+.search-page .main-content { background: var(--muted); }
+.page-header { margin-bottom: 1rem; }
+.page-title h2 { margin: 0; font-size: 1.5rem; }
+.page-title p { margin: .25rem 0 0; color: var(--muted-foreground); }
+.main-search-form { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; margin-bottom: 1rem; }
+.results-count { margin-bottom: .75rem; color: var(--muted-foreground); }
+.results-table { width: 100%; background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.results-table th { background: #f8faf9; font-size: .75rem; text-transform: uppercase; color: var(--muted-foreground); padding: .75rem; }
+.results-table td { padding: .75rem; border-top: 1px solid var(--border); vertical-align: middle; }
+.file-icon { width: 2rem; height: 2rem; border-radius: .4rem; display: flex; align-items: center; justify-content: center; margin-right: .6rem; background: #eef3ef; color: var(--primary); }
+.file-icon.pdf { background: #fee2e2; color: #b91c1c; }
+.file-icon.doc { background: #dbeafe; color: #1d4ed8; }
+.file-icon.xls { background: #dcfce7; color: #166534; }
+.file-icon.ppt { background: #ffedd5; color: #c2410c; }
+.file-icon.img { background: #ede9fe; color: #6d28d9; }
+.file-icon.zip { background: #fef3c7; color: #92400e; }
+.file-ext { font-size: .75rem; }
+.file-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.empty-state { text-align: center; padding: 2rem 1rem; color: var(--muted-foreground); }
+.empty-state i { font-size: 2rem; display: block; margin-bottom: .5rem; opacity: .7; }
+.logout-item { color: #dc3545 !important; }
+.logout-item i { color: #dc3545 !important; }
+.logout-item:hover { background: rgba(220, 53, 69, .08) !important; }

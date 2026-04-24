@@ -1,0 +1,961 @@
+openapi: 3.0.3
+info:
+  title: Learnova API (Mobile / Flutter)
+  description: |
+    JSON API for the student mobile app. All responses use `Content-Type: application/json`.
+
+    **Base path:** `/api/v1` (Laravel adds the `/api` prefix automatically).
+
+    **Authentication (after login):** send header `Authorization: Bearer <token>`  
+    The token is issued by `POST /api/v1/auth/login` and stored on **`students.api_token`** (`api_token_expires_at`, typically ~24 hours).
+
+    **Security note:** Where endpoints accept `student_id` (e.g. dashboard, assignment submit), the value must match the authenticated **`students.id`** resolved from the token; otherwise the server returns `403 Forbidden`.
+  version: 1.0.2
+  contact:
+    name: Learnova Backend
+
+servers:
+  - url: http://localhost:8000
+    description: Local (`php artisan serve`)
+  - url: https://your-domain.example
+    description: Production (replace with your real domain)
+
+tags:
+  - name: Auth
+    description: Login / logout (session token)
+  - name: Student
+    description: Dashboard, assignments, subjects, analysis
+  - name: Notifications
+    description: Notification list and mark-as-read
+  - name: Profile
+    description: Update user profile
+
+paths:
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      description: |
+        Send `email` and `password`. On success, returns a `token` for the Bearer header.
+        Passwords support bcrypt (`$2y$...`) or legacy plaintext (may be upgraded on web login).
+      operationId: authLogin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              default:
+                value:
+                  email: student@school.edu
+                  password: secret
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginSuccessResponse'
+        '401':
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Email or password missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginValidationErrorResponse'
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout
+      description: Removes the current token from `user_sessions`. Send the same Bearer header as for other protected endpoints.
+      operationId: authLogout
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logged out successfully (or no token — still succeeds)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageSuccessResponse'
+        '401':
+          description: Missing / invalid / expired token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/student/dashboard:
+    get:
+      tags: [Student]
+      summary: Student dashboard (personal + school-wide stats)
+      description: |
+        Uses the authenticated student from the Bearer token (`students.id`).
+
+        Query `student_id` is **optional**. If sent, it must equal `students.id` for the logged-in student (primary key).
+
+        Response includes **`personal`** (counts for this student: pending/submitted assignments, due soon, etc.) and legacy **`active_courses`**, **`pending_tasks`**, **`completed_tasks`**, **`total_students`** (global school totals, same as old native API).
+      operationId: studentDashboard
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: student_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Optional. If provided, must match `students.id` from the token.
+      responses:
+        '200':
+          description: Summary data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: student_id does not match the authenticated student
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Student row not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/student/assignments:
+    get:
+      tags: [Student]
+      summary: List assignments for the authenticated student
+      description: |
+        The student is resolved from the Bearer token (`students.api_token` → `students.id`).
+        Assignments are scoped to the student’s **section** and open window rules; each row includes
+        joined **subject_name** and submission fields when present.
+      operationId: studentAssignments
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Assignment list with subject and submission joins
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/student/assignments/submit:
+    post:
+      tags: [Student]
+      summary: Submit assignment (multipart or JSON-style fields)
+      description: |
+        Use `multipart/form-data` (typical) or send the same field names as form fields in `application/x-www-form-urlencoded` / JSON
+        if your client does not upload a file.
+
+        - **student_id** (required) — must equal `students.id` for the authenticated student (same value as API resolution from the token).
+        - **assignment_id** (required).
+        - **file** (optional) — binary upload when the assignment allows files.
+        - **submission_text** (optional) — written answer; **aliases:** `text`, `answer`.
+
+        Required combinations depend on the assignment’s **`submission_mode`**: `either`, `file_only`, `text_only`, or `both`.
+        Success response may include `data` with `assignment_id`, `has_file`, and `submission_text` when applicable.
+      operationId: studentAssignmentSubmit
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [student_id, assignment_id]
+              properties:
+                student_id:
+                  type: integer
+                  description: students.id — must match the authenticated student
+                assignment_id:
+                  type: integer
+                file:
+                  type: string
+                  format: binary
+                  description: File upload when allowed/required by assignment
+                submission_text:
+                  type: string
+                  description: Written answer (alternatively use `text` or `answer`)
+                text:
+                  type: string
+                  description: Alias for submission_text
+                answer:
+                  type: string
+                  description: Alias for submission_text
+      responses:
+        '200':
+          description: Submission successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentSubmitSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: student_id does not match the token, or student has no section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Assignment not found or not available for the student’s section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Missing fields, wrong file type, or mode-specific validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/student/subjects:
+    get:
+      tags: [Student]
+      summary: List subjects with assignment counts
+      operationId: studentSubjects
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Subject list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubjectsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/student/weakness-analysis:
+    get:
+      tags: [Student]
+      summary: Weakness analysis (sample data)
+      description: Currently returns static mock data, similar to the legacy native API.
+      operationId: studentWeaknessAnalysis
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Mock weaknesses and recommendations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeaknessAnalysisResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/student/tasks:
+    get:
+      tags: [Student]
+      summary: List tasks for the student’s section
+      description: |
+        Tasks are scoped to the authenticated student’s **section** (via `api_student_pk` from the Bearer token).
+        Rows include `subject_name` and submission columns when present.
+      operationId: studentTasksIndex
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Task list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TasksListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/student/lessons:
+    get:
+      tags: [Student]
+      summary: List lessons for the student’s section
+      description: |
+        Only lessons available to the student’s **section** and approved (or legacy null approval) are returned.
+        Optional filter **`schedule_id`** narrows by `lessons.schedule_id`.
+      operationId: studentLessonsIndex
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: schedule_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: If set, return only lessons for this faculty schedule id
+      responses:
+        '200':
+          description: Lessons with optional file_url
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/student/lessons/{id}:
+    get:
+      tags: [Student]
+      summary: Get one lesson
+      description: Lesson must belong to the student’s section and pass approval rules.
+      operationId: studentLessonsShow
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Lesson id
+      responses:
+        '200':
+          description: Single lesson with file_url
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonShowResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Student has no section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Lesson not found or not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/student/quizzes:
+    get:
+      tags: [Student]
+      summary: List quizzes for the student’s section
+      description: Returns an empty list if the `quizzes` table is missing or the student has no section.
+      operationId: studentQuizzesIndex
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Quiz list (includes JSON `questions` payload when stored)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizzesListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/student/quizzes/{id}:
+    get:
+      tags: [Student]
+      summary: Get one quiz
+      operationId: studentQuizzesShow
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Single quiz row
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizShowResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Student has no section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Quizzes not available, or quiz not found for section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/student/quizzes/submit:
+    post:
+      tags: [Student]
+      summary: Submit quiz answers
+      description: |
+        Saves answers to `quiz_attempts` when that table exists (canonical); otherwise only to `quiz_submissions`.
+        If **both** tables exist, the API also **writes the same attempt to `quiz_submissions`** (dual write) so faculty Submissions sees mobile-app attempts.
+
+        **`student_id` must equal `students.id`** for the authenticated student.
+
+        **`answers`:** JSON array in question order, e.g. `["A","B","C"]`, or an object with numeric keys
+        `{"0":"A","1":"B"}`. Scoring compares against each question’s `correct_answer` and `points`
+        in the quiz’s `questions` JSON (same shape as faculty “Add Quiz”).
+
+        Returns **409** if this quiz was already submitted in either table (`submitted_at` / `completed_at` / completed `status`).
+        Returns **422** if the quiz is past **`due_date`**.
+      operationId: studentQuizSubmit
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizSubmitRequest'
+            example:
+              student_id: 42
+              quiz_id: 5
+              answers: ['Option A', 'Option B']
+      responses:
+        '200':
+          description: Saved; response includes computed score
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizSubmitSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: student_id mismatch or no section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Quiz not found for section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Already submitted or graded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Missing fields, past due, or invalid answers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: No quiz result table on server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: List notifications (auto-generates assignment-related items)
+      description: |
+        Runs server-side sync for assignment/task-related notifications, then returns up to 100 latest notifications.
+      operationId: notificationsIndex
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: notifications array and unread_count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/notifications/read-all:
+    put:
+      tags: [Notifications]
+      summary: Mark all notifications as read
+      operationId: notificationsMarkAllRead
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/notifications/{id}/read:
+    put:
+      tags: [Notifications]
+      summary: Mark one notification as read
+      operationId: notificationsMarkRead
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Notification id
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/profile:
+    put:
+      tags: [Profile]
+      summary: Update profile (name, username, phone)
+      operationId: profileUpdate
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed (Laravel 422)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: 64-character hex token from login (do not type "Bearer" in the Swagger token field — the UI adds it).
+
+  responses:
+    Unauthorized:
+      description: Missing Authorization header, invalid token, or expired session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            missing:
+              value:
+                success: false
+                message: Unauthorized
+            invalid:
+              value:
+                success: false
+                message: Invalid or expired session
+
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    LoginSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Login successful
+        token:
+          type: string
+          description: Store for the Bearer header
+        force_password_change:
+          type: boolean
+        user:
+          $ref: '#/components/schemas/UserSummary'
+
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: string
+          nullable: true
+          description: School user code (e.g. student ID / NIM)
+        name:
+          type: string
+        username:
+          type: string
+          nullable: true
+        email:
+          type: string
+        mobile_phone:
+          type: string
+        account_type:
+          type: integer
+          description: Account type (DB column)
+        force_password_change:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+
+    LoginValidationErrorResponse:
+      allOf:
+        - $ref: '#/components/schemas/ErrorResponse'
+        - type: object
+          properties:
+            debug:
+              type: object
+              properties:
+                received_email:
+                  type: string
+                received_password:
+                  type: boolean
+
+    MessageSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+
+    AssignmentSubmitSuccessResponse:
+      allOf:
+        - $ref: '#/components/schemas/MessageSuccessResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                assignment_id:
+                  type: integer
+                has_file:
+                  type: boolean
+                submission_text:
+                  type: string
+                  nullable: true
+                  description: Present when a written answer was stored
+
+    DashboardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            student:
+              type: object
+              properties:
+                id:
+                  type: integer
+                student_code:
+                  type: string
+                  nullable: true
+                  description: students.student_id
+                section_id:
+                  type: integer
+                  nullable: true
+                email:
+                  type: string
+                  nullable: true
+            personal:
+              type: object
+              description: Counts scoped to this student / their section
+              properties:
+                my_pending_assignments:
+                  type: integer
+                my_submitted_assignments:
+                  type: integer
+                subjects_with_assignments_in_my_section:
+                  type: integer
+                due_within_7_days_not_submitted:
+                  type: integer
+            active_courses:
+              type: integer
+              description: Deprecated — global count of subjects (legacy field)
+            pending_tasks:
+              type: integer
+              description: Global pending assignments (legacy)
+            completed_tasks:
+              type: integer
+              description: Global completed assignments (legacy)
+            total_students:
+              type: integer
+              description: Total students in DB (legacy)
+
+    AssignmentsListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            assignments:
+              type: array
+              items:
+                type: object
+                description: Assignment row plus joined columns (subject_name, submission_status, etc.)
+
+    TasksListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            tasks:
+              type: array
+              items:
+                type: object
+                description: Task row plus subject_name, submission columns
+
+    LessonsListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            lessons:
+              type: array
+              items:
+                type: object
+                description: Lesson fields plus subject_name, file_url
+
+    LessonShowResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            lesson:
+              type: object
+
+    QuizzesListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            quizzes:
+              type: array
+              items:
+                type: object
+                description: Quiz metadata plus subject_name; questions may be JSON
+
+    QuizShowResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            quiz:
+              type: object
+
+    QuizSubmitRequest:
+      type: object
+      required: [student_id, quiz_id, answers]
+      properties:
+        student_id:
+          type: integer
+          description: students.id — must match the Bearer token
+        quiz_id:
+          type: integer
+        answers:
+          description: Ordered array of selected answers, or object keyed by question index (string keys "0","1",…)
+          oneOf:
+            - type: array
+              items:
+                type: string
+            - type: object
+              additionalProperties:
+                type: string
+
+    QuizSubmitSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Quiz submitted successfully
+        data:
+          type: object
+          properties:
+            submission_id:
+              type: integer
+            quiz_id:
+              type: integer
+            score:
+              type: number
+              format: float
+            max_score:
+              type: number
+              format: float
+            correct_count:
+              type: integer
+            total_questions:
+              type: integer
+
+    SubjectsListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            subjects:
+              type: array
+              items:
+                type: object
+                description: Subject row plus total_assignments and completed_assignments
+
+    WeaknessAnalysisResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            weaknesses:
+              type: array
+              items:
+                type: object
+                properties:
+                  subject:
+                    type: string
+                  topic:
+                    type: string
+                  score:
+                    type: integer
+            study_plan:
+              type: string
+            recommendations:
+              type: array
+              items:
+                type: string
+
+    NotificationItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        is_read:
+          type: integer
+          description: 0 = unread, 1 = read
+        created_at:
+          type: string
+          format: date-time
+
+    NotificationsListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            notifications:
+              type: array
+              items:
+                $ref: '#/components/schemas/NotificationItem'
+            unread_count:
+              type: integer
+
+    ProfileUpdateRequest:
+      type: object
+      required: [name, username]
+      properties:
+        name:
+          type: string
+        username:
+          type: string
+        mobile_phone:
+          type: string
+          nullable: true
+
+    ValidationErrorResponse:
+      type: object
+      description: Standard Laravel 422 validation error shape
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string

@@ -1,0 +1,49 @@
+.students-page .main-content { background-color: var(--muted); }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.track-card, .section-card, .student-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.track-card { padding: 1rem; }
+.track-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
+.track-title { margin:0; font-size:1.2rem; color:var(--primary); }
+.track-icon { width:2.75rem; height:2.75rem; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; }
+.track-icon.academic { background: linear-gradient(135deg, #f5c842 0%, #e0a800 100%); }
+.track-icon.techpro { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+.track-icon.grade-11 { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); }
+.track-icon.grade-12 { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+.grade-stats { display:flex; gap:.75rem; margin-bottom:.75rem; }
+.grade-item { flex:1; text-align:center; background:var(--accent); border-radius:var(--radius); padding:.6rem; }
+.grade-number { font-size:1.5rem; font-weight:700; color:var(--primary); line-height:1; }
+.grade-label { font-size:.8rem; color:var(--muted-foreground); }
+.track-total { font-weight:600; margin-bottom:.75rem; }
+.view-track-btn, .view-section-btn { width:100%; border:1px solid var(--primary); background:transparent; color:var(--primary); border-radius:var(--radius); padding:.5rem .75rem; }
+.view-track-btn:hover, .view-section-btn:hover { background: var(--nu-gold); border-color: var(--nu-gold); color: #fff; }
+.sections-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:1rem; }
+.section-card { padding:1rem; }
+.section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
+.section-name { margin:0; font-size:1.05rem; }
+.section-badge { padding:.2rem .5rem; border-radius:999px; font-size:.72rem; color:#fff; }
+.section-badge.academic { background:#f5c842; }
+.section-badge.techpro { background:#10b981; }
+.detail-item { font-size:.85rem; color:var(--muted-foreground); margin-bottom:.35rem; }
+.students-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap:1rem; }
+.student-card { padding:1rem; }
+.student-header { display:flex; align-items:center; gap:.75rem; margin-bottom:.75rem; }
+.student-avatar { width:2.4rem; height:2.4rem; border-radius:50%; background:linear-gradient(135deg, var(--primary) 0%, #2a3777 100%); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; }
+.student-id { font-size:.75rem; color:var(--muted-foreground); }
+.student-details { display:grid; grid-template-columns:1fr 1fr; gap:.4rem; font-size:.8rem; color:var(--muted-foreground); margin-bottom:.5rem; }
+.parent-info { background:var(--accent); padding:.5rem; border-radius:var(--radius); font-size:.78rem; margin-bottom:.5rem; }
+.student-footer { display:flex; justify-content:space-between; align-items:center; }
+.status-badge { padding:.2rem .45rem; border-radius:999px; font-size:.72rem; font-weight:600; }
+.status-badge.enrolled { background:#dcfce7; color:#166534; }
+.status-badge.transferred { background:#fff3cd; color:#856404; }
+.status-badge.graduated { background:#d1e7dd; color:#0f5132; }
+.status-badge.dropped { background:#f8d7da; color:#842029; }
+.students-search-wrap { width:100%; position:relative; }
+.students-search-input { width:100%; background:#fff; color:var(--foreground); border:1px solid var(--border); border-radius:2rem; }
+.search-suggestions { position:absolute; top:100%; left:0; right:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-lg); z-index:1000; display:none; max-height:220px; overflow:auto; }
+.suggestion-item { padding:.5rem .75rem; cursor:pointer; }
+.suggestion-item:hover { background:var(--accent); }
+.pagination-container { display:flex; justify-content:center; gap:.5rem; margin:1rem 0; }
+.page-btn { border:1px solid var(--border); background:#fff; border-radius:var(--radius); padding:.35rem .65rem; }
+.page-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.page-btn:disabled { opacity:.5; cursor:not-allowed; }
+@media (max-width: 768px) { .students-grid, .sections-grid, .stats-grid, .student-details { grid-template-columns:1fr; } }

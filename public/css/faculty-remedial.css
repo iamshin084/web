@@ -1,0 +1,123 @@
+/* ═══════════════════════════════════════════════════════════════
+   Faculty Remedial Portal — Green theme
+═══════════════════════════════════════════════════════════════ */
+:root {
+    --primary: #3F7D58;
+    --primary-light: #e8f5ee;
+    --border: rgba(63, 125, 88, 0.12);
+    --radius: 0.85rem;
+    --shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.content-wrapper { padding: 1.5rem; }
+
+/* ── Summary stat cards ── */
+.stat-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: box-shadow 0.2s;
+}
+.stat-card:hover { box-shadow: var(--shadow-md); }
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+.stat-val { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+.stat-lbl { font-size: 0.78rem; color: #6c757d; margin-top: 0.15rem; }
+
+/* ── Per-class block ── */
+.class-block {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+.class-block-header {
+    padding: 0.85rem 1.25rem;
+    background: var(--primary-light);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.class-block-header h5 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--primary);
+}
+
+/* ── Student rows ── */
+.student-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.12s;
+    flex-wrap: wrap;
+}
+.student-row:last-child { border-bottom: none; }
+.student-row:hover { background: #fafbfc; }
+
+/* ── Avatar circle ── */
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+/* ── Mini proficiency bars ── */
+.bar-wrap {
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+    width: 80px;
+}
+.bar-lots { height: 100%; background: #17a2b8; border-radius: 3px; }
+.bar-hots { height: 100%; background: #fd7e14; border-radius: 3px; }
+
+/* ── Status badges ── */
+.badge-ok     { background: #d4edda; color: #155724; }
+.badge-warn   { background: #fff3cd; color: #856404; }
+.badge-danger { background: #f8d7da; color: #721c24; }
+
+/* ── Empty state ── */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+.empty-state i { opacity: 0.4; }
+
+@media (max-width: 768px) {
+    .content-wrapper { padding: 1rem; }
+    .student-row { gap: 0.75rem; }
+    .stat-val { font-size: 1.3rem; }
+}

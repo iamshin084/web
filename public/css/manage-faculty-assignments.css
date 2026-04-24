@@ -1,0 +1,36 @@
+.type-badge-class { background: #0d6efd; }
+.type-badge-program { background: #6f42c1; }
+.type-badge-dean { background: #fd7e14; }
+
+.assignments-page .table td,
+.assignments-page .table th { vertical-align: middle; }
+
+/* Match other admin shells: header + body column fills viewport; scroll only main */
+.assignments-page.app-container {
+  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.assignments-page .app-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.assignments-page .main-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.assignments-page .content-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: 100%;
+}

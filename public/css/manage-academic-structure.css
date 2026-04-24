@@ -1,0 +1,35 @@
+.structure-page-head {
+  background: var(--primary);
+  color: #fff;
+  padding: 1.25rem 0;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius);
+}
+
+.structure-card-accent {
+  border-left: 4px solid var(--primary);
+}
+
+.structure-page .table thead th {
+  white-space: nowrap;
+}
+
+.structure-page .btn-primary-soft {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.structure-page .btn-primary-soft:hover {
+  background: #2f6245;
+  border-color: #2f6245;
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .structure-page-head .d-flex {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+}
+

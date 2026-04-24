@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════════════════════
+   Validate AI Content — Green theme
+═══════════════════════════════════════════════════════════════ */
+:root {
+    --primary: #3F7D58;
+    --primary-light: #e8f5ee;
+    --border: rgba(63, 125, 88, 0.12);
+    --radius: 0.75rem;
+    --shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
+}
+
+.content-wrapper { padding: 1.5rem; }
+
+/* ── Section cards ── */
+.content-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+.content-card h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* ── Individual content items ── */
+.content-item {
+    border: 1px solid #e9ecef;
+    border-radius: 0.6rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.content-item:last-child { margin-bottom: 0; }
+.content-item:hover {
+    border-color: rgba(63, 125, 88, 0.25);
+    box-shadow: 0 2px 8px rgba(63, 125, 88, 0.08);
+}
+
+/* ── Status badges ── */
+.badge-pending  { background: #ffc107; color: #000; }
+.badge-approved { background: #28a745; color: #fff; }
+.badge-rejected { background: #dc3545; color: #fff; }
+.badge-modified { background: #17a2b8; color: #fff; }
+
+/* ── Text preview boxes ── */
+.text-preview {
+    background: #f8f9fa;
+    border-left: 3px solid #dee2e6;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow-y: auto;
+    word-break: break-word;
+}
+.text-preview.modified {
+    border-left-color: #28a745;
+    background: #f0fff4;
+}
+
+/* ── Empty states ── */
+.empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #6c757d;
+}
+.empty-state i { opacity: 0.4; }
+
+@media (max-width: 768px) {
+    .content-wrapper { padding: 1rem; }
+    .content-card { padding: 1rem; }
+}

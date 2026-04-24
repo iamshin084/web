@@ -1,0 +1,174 @@
+/* ═══════════════════════════════════════════════════════════════
+   Proficiency Analyzer — Green theme matching manage-class.css
+═══════════════════════════════════════════════════════════════ */
+:root {
+    --primary: #3F7D58;
+    --primary-dark: #2a5c40;
+    --primary-light: #e8f5ee;
+    --lots-color: #17a2b8;
+    --hots-color: #fd7e14;
+    --border: rgba(63, 125, 88, 0.12);
+    --radius: 0.75rem;
+    --shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Page header ── */
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+.page-header h2 { font-weight: 700; font-size: 1.4rem; margin: 0 0 0.25rem; }
+.page-header p  { color: #6c757d; font-size: 0.875rem; margin: 0; }
+
+/* ── Class selector panel ── */
+.class-selector {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+/* ── Stats cards ── */
+.stats-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: box-shadow 0.2s;
+}
+.stats-card:hover { box-shadow: var(--shadow-md); }
+.stats-card h3 { font-size: 2rem; font-weight: 700; margin: 0.5rem 0 0; color: var(--primary); }
+.stats-card .card-icon { font-size: 2.5rem; }
+
+/* ── Proficiency bars ── */
+.proficiency-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: #e9ecef;
+    overflow: hidden;
+}
+.proficiency-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+}
+.fill-lots { background: linear-gradient(90deg, #17a2b8, #0d6efd); }
+.fill-hots { background: linear-gradient(90deg, #fd7e14, #dc3545); }
+.fill-overall { background: linear-gradient(90deg, var(--primary), var(--primary-dark)); }
+
+/* ── Student cards ── */
+.student-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s;
+    border: 1px solid #e9ecef;
+}
+.student-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border);
+}
+
+/* ── Recommendation card ── */
+.recommendation-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 15px rgba(63, 125, 88, 0.25);
+}
+.recommendation-card h5 { font-weight: 700; margin-bottom: 0.75rem; }
+.recommendation-item {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-top: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ── Skill gap items ── */
+.gap-item {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+.gap-item:last-child { margin-bottom: 0; }
+
+/* ── Badges ── */
+.badge-lots { background: #17a2b8; color: #fff; }
+.badge-hots { background: #fd7e14; color: #fff; }
+.badge-proficient  { background: #d4edda; color: #155724; }
+.badge-developing  { background: #fff3cd; color: #856404; }
+.badge-remedial    { background: #f8d7da; color: #721c24; }
+
+/* ── Table tweaks ── */
+.table th {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+}
+.table td { vertical-align: middle; }
+
+/* ── Avatar initials ── */
+.avatar-initials {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* ── Empty state ── */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+.empty-state i { opacity: 0.4; }
+
+/* ── Step indicators inside modal ── */
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+/* ── Content wrapper ── */
+.content-wrapper { padding: 1.5rem; }
+
+@media (max-width: 768px) {
+    .stats-card h3 { font-size: 1.6rem; }
+    .proficiency-bar { height: 6px; }
+    .content-wrapper { padding: 1rem; }
+}
